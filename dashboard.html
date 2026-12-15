@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Dashboard | ASMA CYBERSEC</title>
+    <link rel="stylesheet" href="auth.css">
+    <style>
+        body {
+            display: block;
+            padding: 0
+        }
+
+        .top {
+            height: 72px;
+            border-bottom: 1px solid #ffffff18;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 max(22px, calc((100% - 1100px)/2))
+        }
+
+        .top a {
+            color: #c89cff;
+            font-size: 12px
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 22px
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap
+        }
+
+        .welcome h1 {
+            font-size: 35px
+        }
+
+        .sub {
+            color: #a3a1b3;
+            font-size: 13px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin: 25px 0
+        }
+
+        .stat,
+        .box {
+            background: #14131f;
+            border: 1px solid #ffffff16;
+            border-radius: 11px;
+            padding: 20px
+        }
+
+        .stat small {
+            color: #aaa3b8;
+            font-size: 11px
+        }
+
+        .stat strong {
+            display: block;
+            font: 600 28px 'Space Grotesk';
+            margin-top: 7px
+        }
+
+        .box {
+            margin-top: 18px;
+            overflow-x: auto
+        }
+
+        .box h2 {
+            font: 600 19px 'Space Grotesk';
+            margin-bottom: 15px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+            font-size: 12px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        th {
+            color: #b98aff
+        }
+
+        td {
+            color: #d4d0dd
+        }
+
+        .smallbtn {
+            border: 1px solid #a66be5;
+            color: #d8b8ff;
+            background: transparent;
+            border-radius: 5px;
+            padding: 7px 10px;
+            cursor: pointer
+        }
+
+        .tools {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .tools input {
+            max-width: 230px
+        }
+
+        .notice {
+            font-size: 12px;
+            color: #b7f2cb;
+            min-height: 18px
+        }
+
+        @media(max-width:650px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .wrap {
+                margin-top: 28px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top">
+        <div class="brand"><span class="mark">A_</span> ASMA CYBERSEC</div>
+        <div><a href="index.html">Website</a> &nbsp; <a href="#" id="logout">Logout</a></div>
+    </header>
+    <main class="wrap">
+        <div class="welcome">
+            <div>
+                <div class="kicker">YOUR SPACE</div>
+                <h1 id="hello">Dashboard</h1>
+                <div class="sub" id="role"></div>
+            </div><a class="btn" style="display:inline-block;width:auto;margin:0" href="booking.html">+ Book a
+                service</a>
+        </div>
+        <section class="stats" id="stats">
+            <div class="stat"><small>My requests</small><strong id="myCount">—</strong></div>
+            <div class="stat"><small>Pending</small><strong id="myPending">—</strong></div>
+        </section>
+        <section class="box">
+            <h2>My service requests</h2>
+            <div id="tableArea">Loading...</div>
+        </section>
+        <section class="box" id="adminBookings" hidden>
+            <h2>All client bookings</h2>
+            <div id="adminBookingArea"></div>
+        </section>
+        <section class="box" id="adminServices" hidden>
+            <h2>Manage services</h2>
+            <form id="addService" class="tools"><input name="name" placeholder="Service name" required><input
+                    name="description" placeholder="Short description" required><button class="smallbtn">Add
+                    service</button></form>
+            <div class="notice" id="adminNotice"></div>
+            <div id="serviceArea"></div>
+        </section>
+    </main>
+    <script>
+        const $ = s => document.querySelector(s); async function api(url, o = {}) { const r = await fetch(url, { ...o, headers: { 'Content-Type': 'application/json', ...(o.headers || {}) } }), d = await r.json(); if (!r.ok) throw Error(d.error || 'Request failed'); return d } function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+        function makeTable(rows, isAdmin = false) { if (!rows.length) return '<p class="sub">No bookings yet.</p>'; return '<table><thead><tr>' + (isAdmin ? '<th>Client</th>' : '') + '<th>Service</th><th>Date</th><th>Status</th>' + (isAdmin ? '<th>Update</th>' : '') + '</tr></thead><tbody>' + rows.map(b => '<tr>' + (isAdmin ? `<td>${esc(b.client)}<br>${esc(b.email)}</td>` : '') + `<td>${esc(b.service)}</td><td>${esc(b.preferredDate)}</td><td>${esc(b.status)}</td>` + (isAdmin ? `<td><select class="status" data-id="${b.id}"><option ${b.status === 'Pending' ? 'selected' : ''}>Pending</option><option ${b.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option><option ${b.status === 'Completed' ? 'selected' : ''}>Completed</option><option ${b.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option></select></td>` : '') + '</tr>').join('') + '</tbody></table>' }
+        (async () => { try { const data = await api('/api/me'); if (!data.user) { location.href = 'login.html'; return } $('#hello').textContent = 'Hello, ' + data.user.name; $('#role').textContent = data.user.role === 'admin' ? 'Administrator account' : 'Client account'; if (data.user.role === 'admin') await loadAdmin(); else { const rows = await api('/api/my-bookings'); $('#myCount').textContent = rows.length; $('#myPending').textContent = rows.filter(x => x.status === 'Pending').length; $('#tableArea').innerHTML = makeTable(rows) } } catch (e) { $('#tableArea').textContent = e.message } })();
+        async function loadAdmin() { const x = await api('/api/admin/summary'); $('#stats').innerHTML = [['Clients', x.users], ['Bookings', x.bookings], ['Pending', x.pending], ['Services', x.services]].map(([k, v]) => `<div class="stat"><small>${k}</small><strong>${v}</strong></div>`).join(''); $('#adminBookings').hidden = false; $('#adminServices').hidden = false; const rows = await api('/api/admin/bookings'); $('#adminBookingArea').innerHTML = makeTable(rows, true); document.querySelectorAll('.status').forEach(sel => sel.addEventListener('change', async () => { try { await api('/api/admin/bookings/' + sel.dataset.id, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) }); $('#adminNotice').textContent = 'Booking status updated.' } catch (e) { $('#adminNotice').textContent = e.message } })); const services = await api('/api/services'); $('#serviceArea').innerHTML = '<table><tr><th>Service</th><th>Description</th><th>Action</th></tr>' + services.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.description)}</td><td><button class="smallbtn remove" data-id="${s.id}">Remove</button></td></tr>`).join('') + '</table>'; document.querySelectorAll('.remove').forEach(b => b.addEventListener('click', async () => { if (confirm('Remove this service?')) { await api('/api/admin/services/' + b.dataset.id, { method: 'DELETE' }); await loadAdmin() } })) }
+        $('#addService').addEventListener('submit', async e => { e.preventDefault(); try { await api('/api/admin/services', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); e.target.reset(); $('#adminNotice').textContent = 'Service added.'; await loadAdmin() } catch (err) { $('#adminNotice').textContent = err.message } });
+        $('#logout').addEventListener('click', async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = 'index.html' });
+    </script>
+</body>
+
+</html>

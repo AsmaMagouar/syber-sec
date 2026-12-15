@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Login | ASMA CYBERSEC</title>
+    <link rel="stylesheet" href="auth.css">
+</head>
+
+<body>
+    <main class="auth-wrap">
+        <div class="brand"><span class="mark">A_</span> ASMA CYBERSEC</div>
+        <section class="panel">
+            <div class="kicker">WELCOME BACK</div>
+            <h1>Login to your account.</h1>
+            <p>Access your client area and track your service requests.</p>
+            <form id="loginForm"><label>Email address</label><input name="email" type="email" required
+                    placeholder="you@example.com"><label>Password</label><input name="password" type="password" required
+                    minlength="8" placeholder="Your password"><button class="btn">Login</button>
+                <div class="message" id="message"></div>
+            </form>
+            <div class="switch">Don't have an account? <a href="register.html">Create one</a></div>
+        </section><a class="back" href="index.html">← Back to website</a>
+    </main>
+    <script>
+        const form = document.querySelector('#loginForm'), msg = document.querySelector('#message');
+        form.addEventListener('submit', async e => { e.preventDefault(); msg.textContent = 'Please wait...'; try { const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) }); const d = await r.json(); if (!r.ok) throw Error(d.error); location.href = 'dashboard.html' } catch (err) { msg.textContent = err.message } });
+    </script>
+</body>
+
+</html>
